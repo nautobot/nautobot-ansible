@@ -30,6 +30,8 @@ jobs:
     name: "Publish to GitHub"
     needs: "build_collection"
     runs-on: "ubuntu-latest"
+    permissions:
+      contents: "write"
     steps:
       - name: "Download collection artifact"
         uses: "actions/download-artifact@v8"
@@ -37,13 +39,10 @@ jobs:
           name: "collection"
           path: "build"
       - name: "Upload binaries to release"
-        uses: "svenstaro/upload-release-action@v2"
-        with:
-          repo_token: "${{ secrets.GH_NAUTOBOT_BOT_TOKEN }}"
-          file: "build/*"
-          tag: "${{ github.ref }}"
-          overwrite: true
-          file_glob: true
+        run: "gh release upload ${{ github.ref_name }} build/* --clobber"
+        env:
+          GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          GH_REPO: "${{ github.repository }}"
 
   publish_galaxy:
     name: "Publish to Ansible Galaxy"
